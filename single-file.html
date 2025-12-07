@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MD-Grading System (Single File)</title>
+  <link rel="icon" href="MD Logo.png" type="image/x-icon" />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Inlined Custom CSS -->
+  <style>
+/* ===== Global Styles ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Noto Sans Lao', sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ===== Background ===== */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: url("aaa.jpeg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(4px) brightness(1.05);
+  z-index: -1;
+  transition: filter 0.4s ease;
+}
+
+body.dark-mode::before {
+  filter: blur(4px) brightness(0.3);
+}
+
+/* ===== Loading Spinner (Cartoon Style) ===== */
+.loading-spinner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  z-index: 9999;
+}
+
+.loading-spinner .spinner-border {
+  display: none;
+}
+
+/* Custom Doctor Loading Animation */
+.loading-spinner::after {
+  content: "";
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  position: relative;
+  animation: doctorPulse 1.5s ease-in-out infinite;
+  box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7);
+}
+
+.loading-spinner::before {
+  content: "🩺";
+  font-size: 3rem;
+  position: absolute;
+  z-index: 10;
+  animation: heartbeat 1.5s ease-in-out infinite;
+}
+
+@keyframes doctorPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 20px rgba(102, 126, 234, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(102, 126, 234, 0);
+  }
+}
+
+@keyframes heartbeat {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.2) rotate(-10deg);
+  }
+  50% {
+    transform: scale(1) rotate(0deg);
+  }
+  75% {
+    transform: scale(1.2) rotate(10deg);
+  }
+}
+
+/* ===== Main Container ===== */
+.main-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  width: 100%;
+}
+
+/* ===== Branding ===== */
+.branding {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.login-logo {
+  max-width: 110px;
+  height: auto;
+  margin-bottom: 1rem;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+  transition: transform 0.3s ease;
+}
+
+.login-logo:hover {
+  transform: scale(1.05) rotate(2deg);
+}
+
+.system-titlea {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0.5rem 0;
+  text-shadow: 0 2px 4px rgba(255, 255, 255, 0.8);
+  transition: color 0.4s ease, text-shadow 0.4s ease;
+}
+
+.system-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #0d47a1;
+  margin-top: 0.5rem;
+  text-shadow: 0 2px 8px rgba(13, 71, 161, 0.3);
+  transition: color 0.4s ease, text-shadow 0.4s ease;
+}
+
+body.dark-mode .system-titlea {
+  color: #e0e0e0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode .system-title {
+  color: #64b5f6;
+  text-shadow: 0 2px 12px rgba(100, 181, 246, 0.4);
+}
+
+/* ===== Login Box ===== */
+.login-box {
+  position: relative;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  padding: 2.5rem;
+  margin: 1rem;
+  border-radius: 1.5rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  width: 100%;
+  max-width: 600px;
+  color: #1a1a1a;
+  transition: all 0.4s ease;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+body.dark-mode .login-box {
+  background: linear-gradient(145deg, rgba(30, 35, 50, 0.95), rgba(25, 30, 45, 0.95));
+  color: #ffffff;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(102, 126, 234, 0.2);
+  border: 1px solid rgba(102, 126, 234, 0.2);
+}
+
+/* ===== Dark Mode Toggle ===== */
+.dark-mode-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 25px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.dark-mode-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.dark-mode-btn:active {
+  transform: translateY(0);
+}
+
+body.dark-mode .dark-mode-btn {
+  background: linear-gradient(135deg, #FFA500 0%, #FF6B35 100%);
+  box-shadow: 0 4px 15px rgba(255, 165, 0, 0.5);
+  color: #ffffff;
+}
+
+body.dark-mode .dark-mode-btn:hover {
+  box-shadow: 0 6px 25px rgba(255, 165, 0, 0.7);
+  transform: translateY(-2px) scale(1.05);
+  background: linear-gradient(135deg, #FFB52E 0%, #FF7F50 100%);
+}
+
+/* ===== Welcome Message ===== */
+.welcome-message {
+  margin-bottom: 2rem;
+}
+
+.welcome-icon {
+  font-size: 4rem;
+  color: #667eea;
+  margin-bottom: 1rem;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+body.dark-mode .welcome-icon {
+  color: #8b9fee;
+  filter: drop-shadow(0 0 10px rgba(139, 159, 238, 0.5));
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.welcome-message h4 {
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 0.5rem;
+}
+
+body.dark-mode .welcome-message h4 {
+  color: #ffffff;
+}
+
+.demo-hint {
+  padding: 12px;
+  background: rgba(102, 126, 234, 0.1);
+  border-radius: 10px;
+  border-left: 4px solid #667eea;
+}
+
+body.dark-mode .demo-hint {
+  background: rgba(102, 126, 234, 0.25);
+  border-left: 4px solid #8b9fee;
+}
+
+body.dark-mode .demo-hint small {
+  color: #ffffff !important;
+}
+
+/* ===== Form Controls ===== */
+.form-label {
+  font-weight: 600;
+  color: #424242;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body.dark-mode .form-label {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.input-group-text {
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  color: #667eea;
+  transition: all 0.3s ease;
+}
+
+body.dark-mode .input-group-text {
+  background: rgba(40, 45, 60, 0.8);
+  border: 1px solid rgba(102, 126, 234, 0.3);
+  color: #8b9fee;
+}
+
+.form-control {
+  border-radius: 0.5rem;
+  border: 1px solid #ddd;
+  padding: 0.75rem;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: white;
+  color: #1a1a1a;
+}
+
+.form-control:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+  background: white;
+}
+
+body.dark-mode .form-control {
+  background: rgba(40, 45, 60, 0.6);
+  border: 1px solid rgba(102, 126, 234, 0.3);
+  color: #ffffff;
+}
+
+body.dark-mode .form-control:focus {
+  border-color: #8b9fee;
+  box-shadow: 0 0 0 0.2rem rgba(139, 159, 238, 0.3);
+  background: rgba(45, 50, 65, 0.8);
+}
+
+.form-select {
+  border-radius: 0.5rem;
+  border: 1px solid #ddd;
+  padding: 0.75rem;
+  transition: all 0.3s ease;
+  background: white;
+  color: #1a1a1a;
+}
+
+.form-select:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+body.dark-mode .form-select {
+  background: rgba(40, 45, 60, 0.6);
+  border: 1px solid rgba(102, 126, 234, 0.3);
+  color: #ffffff;
+}
+
+body.dark-mode .form-select option {
+  background: #1e2332;
+  color: #ffffff;
+}
+
+body.dark-mode .form-select:focus {
+  border-color: #8b9fee;
+  box-shadow: 0 0 0 0.2rem rgba(139, 159, 238, 0.3);
+}
+
+/* ===== Buttons ===== */
+.btn {
+  border-radius: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+}
+
+.btn-outline-danger {
+  border: 2px solid #e57373;
+  color: #e57373;
+  background: transparent;
+}
+
+.btn-outline-danger:hover {
+  background: #e57373;
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* ===== Welcome Header ===== */
+.welcome-header {
+  padding: 1.5rem;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  border-radius: 1rem;
+  margin-bottom: 1.5rem;
+  animation: slideIn 0.5s ease;
+}
+
+body.dark-mode .welcome-header {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+  border: 1px solid rgba(102, 126, 234, 0.3);
+}
+
+.user-avatar {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: white;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.welcome-header h5 {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.welcome-header h4 {
+  color: #667eea;
+  font-size: 1.3rem;
+}
+
+body.dark-mode .welcome-header h5 {
+  color: #e0e0e0;
+}
+
+body.dark-mode .welcome-header h4 {
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(139, 159, 238, 0.5);
+}
+
+/* ===== Statistics Cards ===== */
+.stat-card {
+  padding: 1.25rem;
+  border-radius: 1rem;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  animation: fadeInUp 0.5s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.stat-card-success {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(17, 153, 142, 0.3);
+}
+
+.stat-card-info {
+  background: linear-gradient(135deg, #2196F3 0%, #21CBF3 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+}
+
+.stat-card-warning {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(240, 147, 251, 0.3);
+}
+
+.stat-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  opacity: 0.9;
+}
+
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  font-weight: 500;
+}
+
+/* ===== Table ===== */
+.table-container {
+  background: white;
+  border-radius: 1rem;
+  padding: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 1rem;
+  animation: fadeInUp 0.6s ease;
+}
+
+body.dark-mode .table-container {
+  background: rgba(30, 35, 50, 0.6);
+  border: 1px solid rgba(102, 126, 234, 0.2);
+}
+
+.table-custom {
+  margin-bottom: 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.table-custom thead {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.table-custom thead th {
+  border: none;
+  padding: 1rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.table-custom tbody tr {
+  transition: all 0.3s ease;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.table-custom tbody tr:hover {
+  background: rgba(102, 126, 234, 0.05);
+  transform: scale(1.01);
+}
+
+.table-custom tbody td {
+  padding: 1rem;
+  vertical-align: middle;
+  color: #424242;
+}
+
+body.dark-mode .table-custom tbody tr {
+  border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+}
+
+body.dark-mode .table-custom tbody tr:hover {
+  background: rgba(102, 126, 234, 0.15);
+  transform: scale(1.01);
+}
+
+
+
+.grade-badge {
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* ===== Footer ===== */
+.footer-text {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  text-align: center;
+  font-size: 0.85rem;
+  color: #666;
+  transition: all 0.4s ease;
+}
+
+body.dark-mode .footer-text {
+  border-top: 1px solid rgba(102, 126, 234, 0.2);
+  color: #e0e0e0;
+}
+
+.text-muted {
+  color: #666;
+  font-size: 0.85rem;
+  transition: all 0.4s ease;
+}
+
+body.dark-mode .text-muted {
+  color: #e0e0e0 !important;
+}
+
+/* ===== Animations ===== */
+.animate-fade-in {
+  animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ===== Print Styles ===== */
+@media print {
+  body::before {
+    display: none;
+  }
+
+  .dark-mode-btn,
+  .action-buttons,
+  #year-select,
+  .branding {
+    display: none !important;
+  }
+
+  .login-box {
+    box-shadow: none;
+    background: white;
+    max-width: 100%;
+  }
+
+  .table-container {
+    box-shadow: none;
+  }
+}
+
+/* ===== Responsive Design ===== */
+@media (max-width: 768px) {
+  .login-box {
+    padding: 1.5rem;
+    margin: 0.5rem;
+  }
+
+  .system-title {
+    font-size: 1.3rem;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+  }
+
+  .welcome-icon {
+    font-size: 3rem;
+  }
+
+  .user-avatar {
+    width: 50px;
+    height: 50px;
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .login-box {
+    padding: 1.25rem;
+  }
+
+  .system-title {
+    font-size: 1.1rem;
+  }
+
+  .dark-mode-btn .btn-text {
+    display: none;
+  }
+
+  .stat-card {
+    padding: 1rem;
+  }
+}
+
+/* ===== Admin Panel Styles ===== */
+/* Admin Floating Button */
+.admin-floating-btn {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+  color: white;
+  border: none;
+  box-shadow: 0 4px 20px rgba(255, 107, 53, 0.4);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  transition: all 0.3s ease;
+  z-index: 1000;
+  animation: bounceIn 0.6s ease;
+}
+
+.admin-floating-btn:hover {
+  transform: scale(1.1) rotate(90deg);
+  box-shadow: 0 6px 30px rgba(255, 107, 53, 0.6);
+}
+
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Admin Modal */
+.admin-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  animation: fadeIn 0.3s ease;
+}
+
+.admin-modal-content {
+  background: white;
+  border-radius: 1.5rem;
+  width: 90%;
+  max-width: 900px;
+  max-height: 85vh;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: slideUp 0.4s ease;
+}
+
+body.dark-mode .admin-modal-content {
+  background: linear-gradient(145deg, rgba(30, 35, 50, 0.98), rgba(25, 30, 45, 0.98));
+  border: 1px solid rgba(102, 126, 234, 0.3);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Admin Header */
+.admin-modal-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 1.5rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-modal-header h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-close-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-close-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: rotate(90deg);
+}
+
+/* Admin Body */
+.admin-modal-body {
+  padding: 2rem;
+  max-height: calc(85vh - 90px);
+  overflow-y: auto;
+}
+
+body.dark-mode .admin-modal-body {
+  color: #ffffff;
+}
+
+/* Admin Tabs */
+.admin-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid #e0e0e0;
+  padding-bottom: 10px;
+}
+
+body.dark-mode .admin-tabs {
+  border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+}
+
+.admin-tab {
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  border: none;
+  color: #666;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body.dark-mode .admin-tab {
+  color: #b0b0b0;
+}
+
+.admin-tab:hover {
+  background: rgba(102, 126, 234, 0.1);
+  color: #667eea;
+}
+
+.admin-tab.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+body.dark-mode .admin-tab:hover {
+  background: rgba(102, 126, 234, 0.2);
+  color: #8b9fee;
+}
+
+/* Admin Sections */
+.admin-section {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: #f8f9fa;
+  border-radius: 1rem;
+  border: 1px solid #e0e0e0;
+}
+
+body.dark-mode .admin-section {
+  background: rgba(40, 45, 60, 0.4);
+  border: 1px solid rgba(102, 126, 234, 0.2);
+}
+
+.admin-section h4 {
+  margin-bottom: 1rem;
+  color: #667eea;
+  font-weight: 700;
+}
+
+body.dark-mode .admin-section h4 {
+  color: #8b9fee;
+}
+
+/* Admin Forms */
+.admin-form .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.admin-form .form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-form .form-group label {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #424242;
+}
+
+body.dark-mode .admin-form .form-group label {
+  color: #ffffff;
+}
+
+/* Student List */
+.student-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.student-card {
+  background: white;
+  padding: 1rem 1.5rem;
+  border-radius: 0.75rem;
+  border: 2px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.3s ease;
+}
+
+body.dark-mode .student-card {
+  background: rgba(30, 35, 50, 0.6);
+  border: 2px solid rgba(102, 126, 234, 0.3);
+}
+
+.student-card:hover {
+  border-color: #667eea;
+  transform: translateX(5px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+}
+
+.student-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.student-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.student-details h5 {
+  margin: 0;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+body.dark-mode .student-details h5 {
+  color: #ffffff;
+}
+
+.student-details p {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+body.dark-mode .student-details p {
+  color: #b0b0b0;
+}
+
+.student-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.btn-icon.btn-edit {
+  background: #4CAF50;
+  color: white;
+}
+
+.btn-icon.btn-edit:hover {
+  background: #45a049;
+  transform: scale(1.1);
+}
+
+.btn-icon.btn-delete {
+  background: #f44336;
+  color: white;
+}
+
+.btn-icon.btn-delete:hover {
+  background: #da190b;
+  transform: scale(1.1);
+}
+
+/* Subjects List */
+.subjects-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.subject-card {
+  background: white;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 2px solid #e0e0e0;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.3s ease;
+}
+
+body.dark-mode .subject-card {
+  background: rgba(30, 35, 50, 0.6);
+  border: 2px solid rgba(102, 126, 234, 0.3);
+  color: #ffffff;
+}
+
+.subject-card:hover {
+  border-color: #667eea;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+}
+
+.subject-name {
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+body.dark-mode .subject-name {
+  color: #ffffff;
+}
+
+.subject-info {
+  text-align: center;
+  font-weight: 600;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: #999;
+}
+
+.empty-state i {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .admin-modal-content {
+    width: 95%;
+    max-height: 90vh;
+  }
+
+  .admin-form .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .subject-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .admin-tabs {
+    flex-wrap: wrap;
+  }
+
+  .admin-tab {
+    flex: 1 1 auto;
+    min-width: 120px;
+    font-size: 0.85rem;
+    padding: 0.5rem 1rem;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <!-- Loading Spinner -->
+  <div id="loading-spinner" class="loading-spinner d-none">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <!-- Header Branding -->
+    <div class="branding animate-fade-in">
+      <img src="MD Logo.png" alt="Logo" class="login-logo" />
+      <h5 class="system-titlea"><i class="bi bi-hospital"></i> Faculty of Medicine</h5>
+      <h1 class="system-title">ລະບົບແຈ້ງຜົນຄະແນນ - MD-Grading</h1>
+    </div>
+
+    <!-- Main Content Box -->
+    <div class="login-box text-center">
+      <!-- Dark Mode Toggle -->
+      <button id="darkModeToggle" onclick="toggleDarkMode()" class="dark-mode-btn">
+        <i class="bi bi-moon-stars-fill"></i>
+        <span class="btn-text">ໂໝດມືດ</span>
+      </button>
+
+      <!-- Login Form -->
+      <div id="login-form" class="animate-fade-in">
+        <div class="welcome-message">
+          <i class="bi bi-person-circle welcome-icon"></i>
+          <h4>ເຂົ້າສູ່ລະບົບ</h4>
+          <p class="text-muted">ກະລຸນາໃສ່ລະຫັດນັກສຶກສາຂອງທ່ານ</p>
+        </div>
+        
+        <div class="mb-4 text-start">
+          <label for="studentId" class="form-label">
+            <i class="bi bi-person-badge"></i> ລະຫັດນັກສຶກສາ
+          </label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-hash"></i></span>
+            <input type="text" class="form-control" id="studentId" placeholder="210001" />
+          </div>
+        </div>
+        
+        <button class="btn btn-primary btn-lg w-100 mb-3" onclick="login()">
+          <i class="bi bi-box-arrow-in-right"></i> ເຂົ້າລະບົບ
+        </button>
+        
+        <div class="demo-hint">
+          <small class="text-muted">
+            <i class="bi bi-info-circle"></i> ລອງໃຊ້: <strong>210001</strong>
+          </small>
+        </div>
+      </div>
+
+      <!-- Grade Display Section -->
+      <div id="grade-section" class="d-none text-start">
+        <!-- Welcome Header -->
+        <div class="welcome-header">
+          <div class="d-flex align-items-center mb-3">
+            <div class="user-avatar">
+              <i class="bi bi-person-circle"></i>
+            </div>
+            <div class="ms-3">
+              <h5 class="mb-0">ຍິນດີຕ້ອນຮັບ</h5>
+              <h4 id="student-name" class="fw-bold mb-0"></h4>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div id="stats-cards" class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <div class="stat-card stat-card-primary">
+              <div class="stat-icon"><i class="bi bi-award"></i></div>
+              <div class="stat-value" id="stat-gpa">0.00</div>
+              <div class="stat-label">GPA</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card stat-card-success">
+              <div class="stat-icon"><i class="bi bi-book"></i></div>
+              <div class="stat-value" id="stat-courses">0</div>
+              <div class="stat-label">ວິຊາທັງໝົດ</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card stat-card-info">
+              <div class="stat-icon"><i class="bi bi-clipboard-check"></i></div>
+              <div class="stat-value" id="stat-credits">0</div>
+              <div class="stat-label">ໜ່ວຍກິດ</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card stat-card-warning">
+              <div class="stat-icon"><i class="bi bi-mortarboard"></i></div>
+              <div class="stat-value" id="stat-year">ປີ 1</div>
+              <div class="stat-label">ປີຮຽນ</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Year Selector -->
+        <div class="mb-4">
+          <label for="year-select" class="form-label">
+            <i class="bi bi-calendar3"></i> ເລືອກປີຮຽນ
+          </label>
+          <select class="form-select" id="year-select" onchange="filterGrades()">
+            <option value="1">ປີ 1</option>
+            <option value="2">ປີ 2</option>
+            <option value="3">ປີ 3</option>
+            <option value="4">ປີ 4</option>
+            <option value="5">ປີ 5</option>
+            <option value="6">ປີ 6</option>
+          </select>
+        </div>
+
+        <!-- Grades Table -->
+        <div class="table-container">
+          <div class="table-responsive">
+            <table class="table table-custom">
+              <thead>
+                <tr>
+                  <th><i class="bi bi-journals"></i> ວິຊາ</th>
+                  <th class="text-center"><i class="bi bi-star"></i> ໜ່ວຍກິດ</th>
+                  <th class="text-center"><i class="bi bi-trophy"></i> ເກຣດ</th>
+                </tr>
+              </thead>
+              <tbody id="grade-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons mt-4">
+          <button class="btn btn-primary w-100 mb-2" onclick="window.print()">
+            <i class="bi bi-printer"></i> ພິມຜົນການຮຽນ
+          </button>
+          <button class="btn btn-outline-danger w-100" onclick="logout()">
+            <i class="bi bi-box-arrow-right"></i> ອອກຈາກລະບົບ
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="footer-text">
+        <p class="mb-0">
+          <i class="bi bi-code-slash"></i> © 2025 ພັດທະນາໂດຍ ນັກສຶກສາ ປີ 2 ຮຸ່ນທີ 54<br/>
+          <small>ຄະນະແພດສາດ ມະຫາວິທະຍາໄລ ວິທະຍາສາດສຸຂະພາບ</small>
+        </p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Admin Floating Button (Hidden by default) -->
+  <button id="adminFloatingBtn" class="admin-floating-btn d-none" onclick="openAdminPanel()">
+    <i class="bi bi-gear-fill"></i>
+  </button>
+
+  <!-- Admin Panel Modal -->
+  <div id="adminModal" class="admin-modal d-none">
+    <div class="admin-modal-content">
+      <div class="admin-modal-header">
+        <h3><i class="bi bi-shield-lock-fill"></i> Admin Panel</h3>
+        <button class="admin-close-btn" onclick="closeAdminPanel()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="admin-modal-body">
+        <!-- Tabs -->
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab('students')">
+            <i class="bi bi-people-fill"></i> ນັກສຶກສາ
+          </button>
+          <button class="admin-tab" onclick="switchAdminTab('subjects')">
+            <i class="bi bi-book-fill"></i> ຈັດການວິຊາ
+          </button>
+          <button class="admin-tab" onclick="switchAdminTab('data')">
+            <i class="bi bi-database-fill"></i> Import/Export
+          </button>
+        </div>
+
+        <!-- Students Tab -->
+        <div id="tab-students" class="admin-tab-content">
+          <div class="admin-section">
+            <h4>ເພີ່ມນັກສຶກສາໃໝ່</h4>
+            <div class="admin-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>ລະຫັດນັກສຶກສາ</label>
+                  <input type="text" id="newStudentId" class="form-control" placeholder="210001" />
+                </div>
+                <div class="form-group">
+                  <label>ຊື່ ແລະ ນາມສະກຸນ</label>
+                  <input type="text" id="newStudentName" class="form-control" placeholder="ທ້າວ ໂດມ້ອນ ສີວິໄລ" />
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="addNewStudent()">
+                <i class="bi bi-plus-circle"></i> ເພີ່ມນັກສຶກສາ
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-section">
+            <h4>ລາຍຊື່ນັກສຶກສາ</h4>
+            <div id="studentList" class="student-list"></div>
+          </div>
+        </div>
+
+        <!-- Subjects Tab -->
+        <div id="tab-subjects" class="admin-tab-content d-none">
+          <div class="admin-section">
+            <h4>ເພີ່ມວິຊາໃໝ່</h4>
+            <div class="admin-form">
+              <div class="form-group">
+                <label>ກອງວິຊາຕາມນັກສຶກສາ</label>
+                <select id="selectStudent" class="form-select">
+                  <option value="">-- ເລືອກນັກສຶກສາ --</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>ຊື່ວິຊາ</label>
+                  <input type="text" id="newSubjectName" class="form-control" placeholder="ເຄມີທາງການແພດ" />
+                </div>
+                <div class="form-group">
+                  <label>ໜ່ວຍກິດ</label>
+                  <input type="number" id="newSubjectCredit" class="form-control" placeholder="3" min="1" max="6" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>ເກຣດ</label>
+                  <select id="newSubjectGrade" class="form-select">
+                    <option value="A">A</option>
+                    <option value="B+">B+</option>
+                    <option value="B">B</option>
+                    <option value="C+">C+</option>
+                    <option value="C">C</option>
+                    <option value="D+">D+</option>
+                    <option value="D">D</option>
+                    <option value="F">F</option>
+                    <option value="-">-</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>ປີຮຽນ</label>
+                  <select id="newSubjectYear" class="form-select">
+                    <option value="1">ປີ 1</option>
+                    <option value="2">ປີ 2</option>
+                    <option value="3">ປີ 3</option>
+                    <option value="4">ປີ 4</option>
+                    <option value="5">ປີ 5</option>
+                    <option value="6">ປີ 6</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="addNewSubject()">
+                <i class="bi bi-plus-circle"></i> ເພີ່ມວິຊາ
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-section">
+            <h4>ລາຍວິຊາທັງໝົດ</h4>
+            <div class="form-group">
+              <label>ກອງວິຊາຕາມນັກສຶກສາ</label>
+              <select id="filterStudent" class="form-select" onchange="loadSubjectsList()">
+                <option value="">-- ເລືອກນັກສຶກສາ --</option>
+              </select>
+            </div>
+            <div id="subjectsList" class="subjects-list"></div>
+          </div>
+        </div>
+
+        <!-- Data Tab -->
+        <div id="tab-data" class="admin-tab-content d-none">
+          <div class="admin-section">
+            <h4>Export ຂໍ້ມູນ</h4>
+            <p class="text-muted">ດາວໂຫລດຂໍ້ມູນທັງໝົດເປັນໄຟລ໌ JSON</p>
+            <button class="btn btn-primary" onclick="exportData()">
+              <i class="bi bi-download"></i> Export JSON
+            </button>
+          </div>
+
+          <div class="admin-section">
+            <h4>Import ຂໍ້ມູນ</h4>
+            <p class="text-muted">ນຳເຂົ້າຂໍ້ມູນຈາກໄຟລ໌ JSON</p>
+            <input type="file" id="importFile" accept=".json" class="form-control mb-3" />
+            <button class="btn btn-primary" onclick="importData()">
+              <i class="bi bi-upload"></i> Import JSON
+            </button>
+          </div>
+
+          <div class="admin-section">
+            <h4>ລ້າງຂໍ້ມູນ</h4>
+            <p class="text-muted text-danger">⚠️ ລ້າງຂໍ້ມູນທັງໝົດ (ບໍ່ສາມາດກູ້ຄືນໄດ້)</p>
+            <button class="btn btn-outline-danger" onclick="clearAllData()">
+              <i class="bi bi-trash-fill"></i> ລ້າງຂໍ້ມູນທັງໝົດ
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom JavaScript (inlined) -->
+  <script>
+// script-new.js is empty in the project — no content added here.
+
+// ===== Data =====
+const users = [
+  {
+    studentId: "210001",
+    name: "ທ້າວ ໂດມ້ອນ ສີວິໄລ",
+    grades: [
+      { subject: "ເຄມີທາງການແພດ", grade: "A", credit: 2, year: 1 },
+      { subject: "ເຄມີອົງຄະທາດ", grade: "B", credit: 2, year: 1 },
+      { subject: "ຄະນິດສາດການແພດ", grade: "A", credit: 1, year: 1 },
+      { subject: "ສະຖິຕິທາງການແພດ", grade: "B", credit: 2, year: 1 },
+      { subject: "ທັກສະການສຶກສາ", grade: "A", credit: 1, year: 1 },
+      { subject: "ສັງຄົມ ແລະ ປະຊາກອນສາດ", grade: "B+", credit: 1, year: 1 },
+      { subject: "ມະນຸດວິທະຍາ", grade: "A", credit: 1, year: 1 },
+      { subject: "ຊີວະວິທະຍາຂອງຄົນ", grade: "B", credit: 2, year: 1 },
+      { subject: "ສິ່ງແວດລ້ອມໂລກ ແລະ ສຸຂະພາບ", grade: "B+", credit: 1, year: 1 },
+      { subject: "ການເມືອງ 1", grade: "B+", credit: 1, year: 1 },
+      { subject: "ພາສາອັງກິດ 1", grade: "A", credit: 2, year: 1 },
+      { subject: "ຟິຊິກທາງການແພດ", grade: "C+", credit: 3, year: 1 },
+      { subject: "ຊີວະເຄມີທາງການແພດ", grade: "A", credit: 3, year: 1 },
+      { subject: "ຊີວະໂມເລກຸນຂອງຈຸລັງ", grade: "B+", credit: 3, year: 1 },
+      { subject: "ຈັນຍະທຳແພດ 1", grade: "B", credit: 2, year: 1 },
+      { subject: "ຈິດຕະວິທະຍາທາງການແພດ", grade: "A", credit: 1, year: 1 },
+      { subject: "ໂພຊະນາການເພື່ອສຸຂະພາບ", grade: "B+", credit: 1, year: 1 },
+      { subject: "ກົດໝາຍສາທາລະນະສຸກ", grade: "B+", credit: 1, year: 1 },
+      { subject: "ພາສາອັງກິດ 2", grade: "B+", credit: 2, year: 1 },
+
+      { subject: "ການເມືອງ", grade: "B", credit: 1, year: 2 },
+      { subject: "ໜ້າທີ່ການຂອງຮ່າງກາຍ 1", grade: "B", credit: 2, year: 2 },
+      { subject: "ໜ້າທີ່ການຂອງຮ່າງກາຍ 2", grade: "B+", credit: 2, year: 2 },
+      { subject: "ກຳມະພັນ", grade: "A", credit: 2, year: 2 },
+      { subject: "ຄັບພະວິທະຍາ", grade: "B+", credit: 2, year: 2 },
+      { subject: "ການເກີດພະຍາດ 1", grade: "B", credit: 2, year: 2 },
+      { subject: "ການເກີດພະຍາດ 2", grade: "B", credit: 2, year: 2 },
+      { subject: "ເລືອດ ແລະ ພູມຄຸ້ມກັນ 1", grade: "-", credit: 2, year: 2 },
+      { subject: "ເລືອດ ແລະ ພູມຄຸ້ມກັນ 2", grade: "-", credit: 2, year: 2 },
+      { subject: "ພາສາອັງກິດ 1", grade: "B", credit: 2, year: 2 },
+      { subject: "ພາສາອັງກິດ 2", grade: "A", credit: 2, year: 2 },
+      { subject: "ຈັນຍະທຳ", grade: "B+", credit: 2, year: 2 },
+      { subject: "ຫົວໃຈ ແລະ ເສັ້ນເລືອດ 1", grade: "B+", credit: 2, year: 2 },
+      { subject: "ຫົວໃຈ ແລະ ເສັ້ນເລືອດ 2", grade: "B+", credit: 2, year: 2 },
+      { subject: "ລະບົບຫາຍໃຈ 1", grade: "D+", credit: 2, year: 2 },
+      { subject: "ລະບົບຫາຍໃຈ 2", grade: "C", credit: 2, year: 2 },
+      { subject: "ລະບົບຖ່າຍເທ 1", grade: "-", credit: 2, year: 2 },
+      { subject: "ລະບົບຖ່າຍເທ 2", grade: "-", credit: 2, year: 2 },
+      { subject: "ຄວບຄຸມການຕິດເຊື້ອ", grade: "-", credit: 2, year: 2 },
+      { subject: "ການພະຍາບານ", grade: "A", credit: 2, year: 2 },
+      { subject: "ລົງຝຶກຫັດພະຍາບານຢູ່ໂຮງໝໍ", grade: "-", credit: 1, year: 2 }
+    ]
+  }
+];
+
+const gradeMap = {
+  "A": 4.0, "B+": 3.5, "B": 3.0, "C+": 2.5, "C": 2.0,
+  "D+": 1.5, "D": 1.0, "F": 0.0
+};
+
+const gradeColors = {
+  "A": "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)",
+  "B+": "linear-gradient(135deg, #2196F3 0%, #21CBF3 100%)",
+  "B": "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+  "C+": "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
+  "C": "linear-gradient(135deg, #fa709a 0%, #fee140 100%)",
+  "D+": "linear-gradient(135deg, #ff9a56 0%, #ff6a00 100%)",
+  "D": "linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%)",
+  "F": "linear-gradient(135deg, #434343 0%, #000000 100%)",
+  "-": "linear-gradient(135deg, #bdc3c7 0%, #95a5a6 100%)"
+};
+
+let currentUser = null;
+
+// ===== Utility Functions =====
+function showLoading() {
+  document.getElementById("loading-spinner").classList.remove("d-none");
+}
+
+function hideLoading() {
+  document.getElementById("loading-spinner").classList.add("d-none");
+}
+
+function animateValue(element, start, end, duration) {
+  const range = end - start;
+  const increment = range / (duration / 16);
+  let current = start;
+
+  const timer = setInterval(() => {
+    current += increment;
+    if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+      current = end;
+      clearInterval(timer);
+    }
+    
+    if (element.id === "stat-gpa") {
+      element.textContent = current.toFixed(2);
+    } else {
+      element.textContent = Math.round(current);
+    }
+  }, 16);
+}
+
+function getGradeBadgeStyle(grade) {
+  return gradeColors[grade] || gradeColors["-"];
+}
+
+// ===== Main Functions =====
+function login() {
+  const id = document.getElementById("studentId").value.trim();
+  
+  if (!id) {
+    alert("ກະລຸນາໃສ່ລະຫັດນັກສຶກສາ");
+    return;
+  }
+
+  showLoading();
+
+  setTimeout(() => {
+    const user = users.find(u => u.studentId === id);
+    
+    if (user) {
+      currentUser = user;
+      document.getElementById("student-name").textContent = user.name;
+      
+      document.getElementById("login-form").style.opacity = "0";
+      
+      setTimeout(() => {
+        document.getElementById("login-form").classList.add("d-none");
+        document.getElementById("grade-section").classList.remove("d-none");
+        document.getElementById("grade-section").style.opacity = "0";
+        
+        setTimeout(() => {
+          document.getElementById("grade-section").style.opacity = "1";
+          filterGrades();
+        }, 50);
+      }, 300);
+      
+      hideLoading();
+    } else {
+      hideLoading();
+      alert("ບໍ່ພົບລະຫັດນັກສຶກສາ ກະລຸນາລອງໃໝ່");
+    }
+  }, 800);
+}
+
+function logout() {
+  showLoading();
+  
+  setTimeout(() => {
+    currentUser = null;
+    document.getElementById("studentId").value = "";
+    
+    document.getElementById("grade-section").style.opacity = "0";
+    
+    setTimeout(() => {
+      document.getElementById("grade-section").classList.add("d-none");
+      document.getElementById("login-form").classList.remove("d-none");
+      document.getElementById("login-form").style.opacity = "0";
+      
+      setTimeout(() => {
+        document.getElementById("login-form").style.opacity = "1";
+      }, 50);
+      
+      document.getElementById("grade-table").innerHTML = "";
+    }, 300);
+    
+    hideLoading();
+  }, 500);
+}
+
+function filterGrades() {
+  if (!currentUser) return;
+  
+  const year = parseInt(document.getElementById("year-select").value, 10);
+  const filteredGrades = currentUser.grades.filter(g => g.year === year);
+  
+  document.getElementById("stat-year").textContent = `ປີ ${year}`;
+  
+  renderGrades(filteredGrades, year);
+}
+
+function renderGrades(grades, year) {
+  const tbody = document.getElementById("grade-table");
+  tbody.innerHTML = "";
+
+  let totalPoints = 0;
+  let totalCredits = 0;
+
+  grades.forEach((g, index) => {
+    const tr = document.createElement("tr");
+    tr.style.opacity = "0";
+    tr.style.animation = `fadeInUp 0.5s ease forwards ${index * 0.05}s`;
+    
+    const gradeBadge = `
+      <span class="grade-badge" style="background: ${getGradeBadgeStyle(g.grade)}; color: white;">
+        ${g.grade}
+      </span>
+    `;
+    
+    tr.innerHTML = `
+      <td><strong>${g.subject}</strong></td>
+      <td class="text-center">${g.credit}</td>
+      <td class="text-center">${gradeBadge}</td>
+    `;
+    tbody.appendChild(tr);
+
+    if (gradeMap[g.grade] !== undefined) {
+      totalPoints += gradeMap[g.grade] * g.credit;
+      totalCredits += g.credit;
+    }
+  });
+
+  const gpa = totalCredits === 0 ? 0 : (totalPoints / totalCredits);
+  
+  updateStatistics(gpa, grades.length, totalCredits, year);
+}
+
+function updateStatistics(gpa, courseCount, creditCount, year) {
+  const gpaElement = document.getElementById("stat-gpa");
+  const currentGpa = parseFloat(gpaElement.textContent) || 0;
+  animateValue(gpaElement, currentGpa, gpa, 1000);
+  
+  const coursesElement = document.getElementById("stat-courses");
+  const currentCourses = parseInt(coursesElement.textContent) || 0;
+  animateValue(coursesElement, currentCourses, courseCount, 800);
+  
+  const creditsElement = document.getElementById("stat-credits");
+  const currentCredits = parseInt(creditsElement.textContent) || 0;
+  animateValue(creditsElement, currentCredits, creditCount, 800);
+}
+
+// ===== Dark Mode Toggle =====
+function toggleDarkMode() {
+  document.body.classList.toggle("dark-mode");
+  
+  const isDark = document.body.classList.contains("dark-mode");
+  localStorage.setItem("darkMode", isDark ? "enabled" : "disabled");
+  
+  const btn = document.getElementById("darkModeToggle");
+  const icon = btn.querySelector("i");
+  
+  if (isDark) {
+    icon.className = "bi bi-sun-fill";
+  } else {
+    icon.className = "bi bi-moon-stars-fill";
+  }
+}
+
+// ===== Admin Panel Functions =====
+let adminMode = false;
+let clickCount = 0;
+let clickTimer = null;
+
+// Load users from localStorage or use default
+function loadUsersFromStorage() {
+  const stored = localStorage.getItem("gradeSystemUsers");
+  if (stored) {
+    try {
+      return JSON.parse(stored);
+    } catch (e) {
+      return users;
+    }
+  }
+  return users;
+}
+
+// Save users to localStorage
+function saveUsersToStorage() {
+  localStorage.setItem("gradeSystemUsers", JSON.stringify(users));
+}
+
+// Initialize users from storage
+if (localStorage.getItem("gradeSystemUsers")) {
+  const loadedUsers = loadUsersFromStorage();
+  users.length = 0;
+  users.push(...loadedUsers);
+}
+
+// Enable admin mode (triple-click on logo)
+function enableAdminMode() {
+  clickCount++;
+  
+  if (clickTimer) clearTimeout(clickTimer);
+  
+  if (clickCount === 3) {
+    adminMode = true;
+    document.getElementById("adminFloatingBtn").classList.remove("d-none");
+    alert("🔓 Admin Mode Activated!");
+    clickCount = 0;
+  } else {
+    clickTimer = setTimeout(() => {
+      clickCount = 0;
+    }, 500);
+  }
+}
+
+// Open Admin Panel
+function openAdminPanel() {
+  document.getElementById("adminModal").classList.remove("d-none");
+  loadStudentsList();
+  populateStudentSelects();
+}
+
+// Close Admin Panel
+function closeAdminPanel() {
+  document.getElementById("adminModal").classList.add("d-none");
+}
+
+// Switch Admin Tabs
+function switchAdminTab(tabName) {
+  // Hide all tabs
+  document.querySelectorAll(".admin-tab-content").forEach(tab => {
+    tab.classList.add("d-none");
+  });
+  
+  // Remove active class from all tab buttons
+  document.querySelectorAll(".admin-tab").forEach(btn => {
+    btn.classList.remove("active");
+  });
+  
+  // Show selected tab
+  document.getElementById(`tab-${tabName}`).classList.remove("d-none");
+  
+  // Add active class to clicked button
+  event.target.closest(".admin-tab").classList.add("active");
+}
+
+// Add New Student
+function addNewStudent() {
+  const studentId = document.getElementById("newStudentId").value.trim();
+  const studentName = document.getElementById("newStudentName").value.trim();
+  
+  if (!studentId || !studentName) {
+    alert("ກະລຸນາໃສ່ຂໍ້ມູນໃຫ້ຄົบຖ້ວນ");
+    return;
+  }
+  
+  // Check if student ID already exists
+  if (users.find(u => u.studentId === studentId)) {
+    alert("ລະຫັດນັກສຶກສານີ້ມີຢູ່ແລ້ວ!");
+    return;
+  }
+  
+  // Add new student
+  users.push({
+    studentId: studentId,
+    name: studentName,
+    grades: []
+  });
+  
+  saveUsersToStorage();
+  
+  // Clear inputs
+  document.getElementById("newStudentId").value = "";
+  document.getElementById("newStudentName").value = "";
+  
+  // Reload lists
+  loadStudentsList();
+  populateStudentSelects();
+  
+  alert(`✅ ເພີ່ມນັກສຶກສາ ${studentName} ສຳເລັດ!`);
+}
+
+// Load Students List
+function loadStudentsList() {
+  const container = document.getElementById("studentList");
+  
+  if (users.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <i class="bi bi-people"></i>
+        <p>ຍັງບໍ່ມີນັກສຶກສາ</p>
+      </div>
+    `;
+    return;
+  }
+  
+  container.innerHTML = users.map(user => `
+    <div class="student-card">
+      <div class="student-info">
+        <div class="student-avatar">${user.name.charAt(0)}</div>
+        <div class="student-details">
+          <h5>${user.name}</h5>
+          <p>ID: ${user.studentId} | ວິຊາ: ${user.grades.length}</p>
+        </div>
+      </div>
+      <div class="student-actions">
+        <button class="btn-icon btn-delete" onclick="deleteStudent('${user.studentId}')">
+          <i class="bi bi-trash-fill"></i>
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+// Delete Student
+function deleteStudent(studentId) {
+  if (!confirm("ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບນັກສຶກສາຄົນນີ້?")) return;
+  
+  const index = users.findIndex(u => u.studentId === studentId);
+  if (index > -1) {
+    users.splice(index, 1);
+    saveUsersToStorage();
+    loadStudentsList();
+    populateStudentSelects();
+    alert("✅ ລຶບສຳເລັດ!");
+  }
+}
+
+// Populate Student Selects
+function populateStudentSelects() {
+  const selects = ["selectStudent", "filterStudent"];
+  
+  selects.forEach(selectId => {
+    const select = document.getElementById(selectId);
+    const currentValue = select.value;
+    
+    select.innerHTML = `<option value="">-- ເລືອກນັກສຶກສາ --</option>` +
+      users.map(user => `
+        <option value="${user.studentId}">${user.name} (${user.studentId})</option>
+      `).join("");
+    
+    if (currentValue) select.value = currentValue;
+  });
+}
+
+// Add New Subject
+function addNewSubject() {
+  const studentId = document.getElementById("selectStudent").value;
+  const subjectName = document.getElementById("newSubjectName").value.trim();
+  const credit = parseInt(document.getElementById("newSubjectCredit").value);
+  const grade = document.getElementById("newSubjectGrade").value;
+  const year = parseInt(document.getElementById("newSubjectYear").value);
+  
+  if (!studentId) {
+    alert("ກະລຸນາເລືອກນັກສຶກສາ");
+    return;
+  }
+  
+  if (!subjectName || !credit) {
+    alert("ກະລຸນາໃສ່ຂໍ້ມູນໃຫ້ຄົบຖ້ວນ");
+    return;
+  }
+  
+  const user = users.find(u => u.studentId === studentId);
+  if (!user) return;
+  
+  // Add new subject
+  user.grades.push({
+    subject: subjectName,
+    credit: credit,
+    grade: grade,
+    year: year
+  });
+  
+  saveUsersToStorage();
+  
+  // Clear inputs
+  document.getElementById("newSubjectName").value = "";
+  document.getElementById("newSubjectCredit").value = "";
+  document.getElementById("newSubjectGrade").value = "A";
+  document.getElementById("newSubjectYear").value = "1";
+  
+  alert(`✅ ເພີ່ມວິຊາ ${subjectName} ສຳເລັດ!`);
+  
+  // If viewing this student's subjects, reload
+  if (document.getElementById("filterStudent").value === studentId) {
+    loadSubjectsList();
+  }
+}
+
+// Load Subjects List
+function loadSubjectsList() {
+  const studentId = document.getElementById("filterStudent").value;
+  const container = document.getElementById("subjectsList");
+  
+  if (!studentId) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <i class="bi bi-book"></i>
+        <p>ກະລຸນາເລືອກນັກສຶກສາ</p>
+      </div>
+    `;
+    return;
+  }
+  
+  const user = users.find(u => u.studentId === studentId);
+  if (!user || user.grades.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <i class="bi bi-book"></i>
+        <p>ຍັງບໍ່ມີວິຊາ</p>
+      </div>
+    `;
+    return;
+  }
+  
+  container.innerHTML = user.grades.map((g, index) => `
+    <div class="subject-card">
+      <div class="subject-name">${g.subject}</div>
+      <div class="subject-info">${g.credit} ໜ່ວຍກິດ</div>
+      <div class="subject-info">
+        <span class="grade-badge" style="background: ${getGradeBadgeStyle(g.grade)}; color: white;">
+          ${g.grade}
+        </span>
+      </div>
+      <div class="subject-info">ປີ ${g.year}</div>
+      <div>
+        <button class="btn-icon btn-delete" onclick="deleteSubject('${studentId}', ${index})">
+          <i class="bi bi-trash-fill"></i>
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+// Delete Subject
+function deleteSubject(studentId, index) {
+  if (!confirm("ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບວິຊານີ້?")) return;
+  
+  const user = users.find(u => u.studentId === studentId);
+  if (user) {
+    user.grades.splice(index, 1);
+    saveUsersToStorage();
+    loadSubjectsList();
+    loadStudentsList();
+    alert("✅ ລຶບສຳເລັດ!");
+  }
+}
+
+// Export Data
+function exportData() {
+  const dataStr = JSON.stringify(users, null, 2);
+  const dataBlob = new Blob([dataStr], { type: "application/json" });
+  const url = URL.createObjectURL(dataBlob);
+  
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `grade-system-data-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  
+  URL.revokeObjectURL(url);
+  alert("✅ Export ສຳເລັດ!");
+}
+
+// Import Data
+function importData() {
+  const fileInput = document.getElementById("importFile");
+  const file = fileInput.files[0];
+  
+  if (!file) {
+    alert("ກະລຸນາເລືອກໄຟລ໌");
+    return;
+  }
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const importedData = JSON.parse(e.target.result);
+      
+      if (!Array.isArray(importedData)) {
+        throw new Error("ຂໍ້ມູນບໍ່ຖືກຕ້ອງ");
+      }
+      
+      if (confirm("ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການນຳເຂົ້າຂໍ້ມູນ? ຂໍ້ມູນເກົ່າຈະຖືກແທນທີ່.")) {
+        users.length = 0;
+        users.push(...importedData);
+        saveUsersToStorage();
+        loadStudentsList();
+        populateStudentSelects();
+        alert("✅ Import ສຳເລັດ!");
+      }
+    } catch (error) {
+      alert("❌ ບໍ່ສາມາດອ່ານໄຟລ໌ໄດ້: " + error.message);
+    }
+  };
+  
+  reader.readAsText(file);
+}
+
+// Clear All Data
+function clearAllData() {
+  if (!confirm("⚠️ ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບຂໍ້ມູນທັງໝົດ? ການກະທຳນີ້ບໍ່ສາມາດກູ້ຄືນໄດ້!")) return;
+  
+  if (!confirm("❗ ຢືນຢັນອີກຄັ້ງ: ລຶບຂໍ້ມູນທັງໝົດແທ້ບໍ່?")) return;
+  
+  users.length = 0;
+  localStorage.removeItem("gradeSystemUsers");
+  loadStudentsList();
+  populateStudentSelects();
+  loadSubjectsList();
+  alert("✅ ລຶບຂໍ້ມູນທັງໝົດສຳເລັດ!");
+}
+
+// ===== Event Listeners =====
+document.addEventListener("DOMContentLoaded", () => {
+  if (localStorage.getItem("darkMode") === "enabled") {
+    document.body.classList.add("dark-mode");
+    const icon = document.querySelector("#darkModeToggle i");
+    if (icon) icon.className = "bi bi-sun-fill";
+  }
+  
+  const studentIdInput = document.getElementById("studentId");
+  if (studentIdInput) {
+    studentIdInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        login();
+      }
+    });
+  }
+  
+  // Add triple-click event to logo for admin mode
+  const logo = document.querySelector(".login-logo");
+  if (logo) {
+    logo.addEventListener("click", enableAdminMode);
+  }
+});
+  </script>
+</body>
+</html>
